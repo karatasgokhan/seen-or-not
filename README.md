@@ -4,7 +4,7 @@ AI support chats often count a silent user as a resolved conversation. That sile
 
 The measurement in the browser is written in **TypeScript**. The optional streaming server is written in **Python** (FastAPI).
 
-It accompanies the article "Why a slower AI chat can look better in your metrics" (link to be added when it is published). The idea is a proposal to try, not a measured result.
+It accompanies the article [Why a slower AI chat can look better in your metrics](https://gokhankaratas.com/en/blog/ai-chat-latency), also available [in Turkish](https://gokhankaratas.com/tr/blog/ai-chat-latency). The idea is a proposal to try, not a measured result.
 
 ![The chat next to its measurements: a usual rate of 100% and a seen only rate of 50% after four test conversations](docs/screenshot.png)
 
