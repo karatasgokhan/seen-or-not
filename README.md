@@ -1,14 +1,16 @@
 # Seen or not
 
+**[Try it in your browser](https://karatasgokhan.github.io/seen-or-not/)**, with no setup. The live page uses prepared answers and sends nothing you type.
+
 AI support chats can count a silent user as a resolved conversation. That silence can come from someone who read the answer, or from someone who closed the tab before the first word arrived. This demo tells the two apart in the browser and shows what the difference does to the resolution rate.
 
 The measurement in the browser is written in **TypeScript**. The optional streaming server is written in **Python** (FastAPI).
 
 It accompanies the article [Why a slower AI chat can look better in your metrics](https://gokhankaratas.com/en/blog/ai-chat-latency), also available [in Turkish](https://gokhankaratas.com/tr/blog/ai-chat-latency). The idea is a proposal to try, not a measured result.
 
-![The chat next to its measurements: a usual rate of 100% and a seen only rate of 50% after four test conversations](docs/screenshot.png)
+![The chat next to its measurements: a usual rate of 100% and a seen only rate of 50% after two test conversations, one of them left before the answer](docs/screenshot.png)
 
-## Try it
+## Run it yourself
 
 You need Node.js 22.12 or newer.
 
