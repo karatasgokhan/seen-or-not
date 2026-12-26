@@ -1,0 +1,17 @@
+{
+  "answers": [
+    {
+      "question": "Where is my order?",
+      "answer": "Your order left our warehouse yesterday and should arrive within two working days. You can follow it with the tracking link in your shipping email. If the link shows no movement by tomorrow evening, ask for a person here and we will contact the carrier for you."
+    },
+    {
+      "question": "How do I return something?",
+      "answer": "You can return any unused item within 30 days. Open your order, choose Return, and print the label we show you. Drop the parcel at any pickup point. The refund goes back to the card you paid with, usually five working days after the parcel reaches us."
+    },
+    {
+      "question": "Can I change my delivery address?",
+      "answer": "Yes, as long as the parcel has not left the warehouse. Open your order and choose Edit address. If that button is missing, the parcel is already on its way. In that case you can still redirect it to a pickup point from the link in the carrier's email."
+    }
+  ],
+  "fallback": "This demo only knows three questions, so here is a general answer instead. In a real product a language model would reply to what you typed. The measurement works the same way for either, because it looks at timing and visibility and never at the text."
+}

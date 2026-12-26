@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seen or not</title>
+    <meta
+      name="description"
+      content="A small demo that separates AI answers people saw from answers nobody was there to see."
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Seen or not</h1>
+      <p>
+        A chat that goes quiet is often counted as resolved. This page checks whether the answer
+        was ever in front of the user, and shows what that does to the resolution rate.
+      </p>
+    </header>
+
+    <main>
+      <section class="chat" aria-labelledby="chat-title">
+        <h2 id="chat-title">Ask the shop assistant</h2>
+        <label class="delay" for="delay">
+          <span>Wait before the first words</span>
+          <output id="delay-value" for="delay">8 s</output>
+          <input id="delay" type="range" min="0" max="20" step="1" value="8" />
+        </label>
+        <div id="log" class="log" role="log" aria-label="Conversation" tabindex="0">
+          <p class="hint" id="hint">
+            Ask something, then switch to another tab before the first words arrive. Come back and
+            look at the panel. Try again and leave while the answer is being written, or stay and
+            read it.
+          </p>
+        </div>
+        <div id="suggestions" class="suggestions"></div>
+        <form id="form">
+          <input id="question" aria-label="Your question" placeholder="Or type a question" maxlength="500" autocomplete="off" />
+          <button>Ask</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="now-title">
+        <h2 id="now-title">This exchange</h2>
+        <div id="timeline" class="timeline"></div>
+        <ul class="key">
+          <li><i class="waiting"></i>Waiting</li>
+          <li><i class="onscreen"></i>Answer on screen</li>
+          <li><i class="offscreen"></i>Scrolled away</li>
+          <li><i class="hidden"></i>Page hidden</li>
+        </ul>
+        <p id="now" class="now">Nothing asked yet.</p>
+
+        <h2>Your conversations in this browser</h2>
+        <div class="rates">
+          <p><span class="dot usual"></span>Usual rate<strong id="usual">–</strong><small>silence counts as resolved</small></p>
+          <p><span class="dot seen"></span>Seen only<strong id="seen">–</strong><small>silence counts if the answer was seen</small></p>
+        </div>
+        <dl id="counts" class="counts"></dl>
+        <button id="clear" class="quiet" type="button">Clear my conversations</button>
+      </section>
+    </main>
+
+    <section class="simulation" aria-labelledby="sim-title">
+      <div>
+        <p class="tag">Simulated, not measured</p>
+        <h2 id="sim-title">When people give up quietly, a slower chat looks better</h2>
+        <p>
+          The same invented visitors meet the same answers at every point of this chart. Only the
+          wait changes. Those who give up say nothing, so the usual rate counts them as resolved.
+        </p>
+        <p>These numbers drive it, and none of them come from real users:</p>
+        <ul id="assumptions"></ul>
+        <p>
+          The size of the gap depends on them, so read the direction of the lines and not their
+          exact height. The gap at 0 s is the people who leave midway.
+        </p>
+      </div>
+      <div>
+        <p id="readout" class="readout" aria-live="polite"></p>
+        <svg id="chart" role="img" aria-label="Simulated usual rate and seen only rate for waits from 0 to 20 seconds. The table below has the numbers."></svg>
+        <details>
+          <summary>Show as a table</summary>
+          <table>
+            <thead><tr><th>Wait</th><th>Usual rate</th><th>Seen only</th></tr></thead>
+            <tbody id="table"></tbody>
+          </table>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        Your questions are not stored. This browser keeps times and outcomes only, until you clear
+        them. Seeing an answer does not prove that it solved the problem.
+      </p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "seen-or-not",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Separates AI answers people saw from answers nobody was there to see.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:server": "vite --mode server",
+    "test": "vitest run",
+    "typecheck": "tsc",
+    "build": "tsc && vite build"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
