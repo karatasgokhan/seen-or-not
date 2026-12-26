@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Ask a question, switch to another tab before the first words arrive, then come back and look at the panel. Closing the tab works too: the result is there when you open the page again. The slider sets the wait, from 0 to 20 seconds.
+Ask a question and close the tab before the first words arrive. Open the page again and the panel shows "Left before seeing it". Then try closing it while the answer is being written, or stay and read the answer. If you only switch to another tab, the exchange continues when you come back. The slider sets the wait, from 0 to 20 seconds.
 
 By default the answers are prepared texts that stream inside the browser. No model is called and nothing is sent anywhere.
 
