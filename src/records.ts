@@ -33,3 +33,14 @@ export function sendRecord(record: ExchangeRecord): void {
   const body = new Blob([JSON.stringify(record)], { type: "application/json" });
   navigator.sendBeacon("/api/metrics", body);
 }
+
+/**
+ * Takes back a record that was sent earlier. A user can leave first and the
+ * model can fail afterwards. By then the server already has "left before".
+ */
+export function withdrawRecord(id: string): void {
+  if (!usesServer) return;
+  fetch(`/api/metrics/${id}`, { method: "DELETE", keepalive: true }).catch(() => {
+    // The server is gone, and its records with it.
+  });
+}

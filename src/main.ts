@@ -2,7 +2,7 @@ import { questions, streamAnswer } from "./answers";
 import { delayAt, drawChart } from "./chart";
 import { computeRates, type Outcome, type Reaction } from "./classify";
 import { Exchange, type ExchangeRecord } from "./exchange";
-import { loadRecords, saveRecords, sendRecord } from "./records";
+import { loadRecords, saveRecords, sendRecord, withdrawRecord } from "./records";
 import { ASSUMPTIONS, simulate } from "./simulate";
 
 const byId = <T extends Element = HTMLElement>(id: string) =>
@@ -68,10 +68,15 @@ async function ask(question: string): Promise<void> {
       return;
     }
     // A technical failure says nothing about the user, so it is not counted.
+    // If the user left before it happened, a record exists and has to go.
     current = null;
-    records.delete(exchange.id);
-    saveRecords(records);
+    if (records.delete(exchange.id)) {
+      saveRecords(records);
+      withdrawRecord(exchange.id);
+    }
     answer.textContent = "The answer could not be loaded. This exchange is not counted.";
+    showNoExchange("The answer could not be loaded, so nothing was counted.");
+    render();
   }
 }
 
@@ -193,6 +198,12 @@ function render(): void {
   );
 }
 
+/** Empties "This exchange" when there is no longer one to follow. */
+function showNoExchange(message: string): void {
+  byId("timeline").replaceChildren();
+  byId("now").textContent = message;
+}
+
 function renderExchange(exchange: Exchange, now: number): void {
   const spans = exchange.timeline(now);
   const total = spans.at(-1)?.to ?? 1;
@@ -300,8 +311,7 @@ byId("clear").addEventListener("click", () => {
   abort.abort();
   records = new Map();
   saveRecords(records);
-  byId("timeline").replaceChildren();
-  byId("now").textContent = "Nothing asked yet.";
+  showNoExchange("Nothing asked yet.");
   render();
 });
 

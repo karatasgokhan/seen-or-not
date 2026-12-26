@@ -8,11 +8,12 @@ import asyncio
 import json
 import os
 from collections.abc import AsyncIterator
+from contextlib import aclosing
 from pathlib import Path
 from typing import Literal
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -82,23 +83,46 @@ async def ollama_answer(question: str) -> AsyncIterator[str]:
                     yield text
 
 
-@app.post("/api/chat")
-async def chat(request: ChatRequest) -> StreamingResponse:
-    await asyncio.sleep(request.delay_ms / 1000)
-    answer = ollama_answer if OLLAMA_MODEL else prepared_answer
-    chunks = answer(request.question)
+async def client_left(request: Request) -> None:
+    """Returns once the browser has closed the connection."""
+    while (await request.receive())["type"] != "http.disconnect":
+        pass
 
-    # Wait for the first words before answering. Until then a failure can still
-    # become a proper error status. Once streaming starts, the status is fixed.
+
+@app.post("/api/chat")
+async def chat(chat_request: ChatRequest, request: Request) -> Response:
+    answer = ollama_answer if OLLAMA_MODEL else prepared_answer
+    chunks = answer(chat_request.question)
+
+    async def wait_for_first_words() -> str | None:
+        await asyncio.sleep(chat_request.delay_ms / 1000)
+        return await anext(chunks, None)
+
+    # Nothing has been sent yet, so the framework does not notice when the
+    # browser leaves. Wait for both, and stop the other one when either is done.
+    # Cancelling the wait also closes the connection to a model that has started.
+    waiting = asyncio.create_task(wait_for_first_words())
+    leaving = asyncio.create_task(client_left(request))
     try:
-        first = await anext(chunks)
-    except (httpx.HTTPError, StopAsyncIteration) as error:
+        await asyncio.wait({waiting, leaving}, return_when=asyncio.FIRST_COMPLETED)
+        if not waiting.done():
+            return Response(status_code=499)  # Nobody is left to read this.
+        first = waiting.result()
+    except httpx.HTTPError as error:
+        # Still possible as a proper status, because no words were sent yet.
         raise HTTPException(502, "The model did not answer.") from error
+    finally:
+        waiting.cancel()
+        leaving.cancel()
+    if first is None:
+        raise HTTPException(502, "The model did not answer.")
 
     async def body() -> AsyncIterator[str]:
-        yield first
-        async for chunk in chunks:
-            yield chunk
+        # aclosing stops the model right away if the browser leaves midway.
+        async with aclosing(chunks):
+            yield first
+            async for chunk in chunks:
+                yield chunk
 
     return StreamingResponse(body(), media_type="text/plain; charset=utf-8")
 
@@ -109,6 +133,12 @@ async def add_record(record: Record) -> None:
     if record.id not in records and len(records) >= MAX_RECORDS:
         records.pop(next(iter(records)))  # Drop the oldest.
     records[record.id] = record
+
+
+@app.delete("/api/metrics/{record_id}", status_code=204)
+async def withdraw_record(record_id: str) -> None:
+    """The browser takes a record back when the answer turned out to have failed."""
+    records.pop(record_id, None)
 
 
 @app.get("/api/metrics")

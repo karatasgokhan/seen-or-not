@@ -70,7 +70,9 @@ To have a local [Ollama](https://docs.ollama.com/api/chat) model write the answe
 OLLAMA_MODEL=your-model uvicorn app:app
 ```
 
-The delay is added before the model is called, so the total wait is the delay plus the time the model needs.
+The delay is added before the model is called, so the total wait is the delay plus the time the model needs. A question that is abandoned during the delay never reaches the model. If the browser disconnects later, the server closes its connection to the model as well.
+
+Switching to another tab does not disconnect, because the user may come back. Closing the tab or asking a new question does.
 
 ## Privacy
 
@@ -84,8 +86,8 @@ The records hold an id, times and an outcome. There is no field for text, and th
 - An answer counts as on screen while at least half of it is in view. Very long answers would need a different rule.
 - 300 words per minute is based on English. Other languages need their own figure.
 - If the browser crashes or loses power, the last record can be missing.
-- Technical failures are left out of both rates.
-- The Ollama connection is tested against a stand-in, not yet against a real model.
+- Technical failures are left out of both rates. If the user had already left when the answer failed, the browser takes the saved record back from the server.
+- The automated tests use a stand-in for Ollama. A real model has been tried only by hand, with `gemma4:e4b`.
 
 ## Project layout
 
