@@ -1,6 +1,6 @@
 # Seen or not
 
-AI support chats often count a silent user as a resolved conversation. That silence can come from someone who read the answer, or from someone who closed the tab before the first word arrived. This demo tells the two apart in the browser and shows what the difference does to the resolution rate.
+AI support chats can count a silent user as a resolved conversation. That silence can come from someone who read the answer, or from someone who closed the tab before the first word arrived. This demo tells the two apart in the browser and shows what the difference does to the resolution rate.
 
 The measurement in the browser is written in **TypeScript**. The optional streaming server is written in **Python** (FastAPI).
 
